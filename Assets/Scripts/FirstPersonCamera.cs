@@ -1,3 +1,4 @@
+
 using UnityEngine;
 
 public class FirstPersonCamera : MonoBehaviour
@@ -8,37 +9,55 @@ public class FirstPersonCamera : MonoBehaviour
     float sensitivityX = 2f;
     float sensitivityY = 2f;
 
-    float rotationX = 0;
-    float rotationY = 0;
+    float rotationX;
+    float rotationY;
 
-    float angleYmin = -90;
-    float angleYMax = 90;
+    float angleYmin = -90f;
+    float angleYMax = 90f;
 
-    
     void Start()
     {
-       
+        // Mantem a orientacao inicial da cena
+        rotationX = characterBody.localEulerAngles.y;
+
+        rotationY = -Mathf.DeltaAngle(
+            0f, transform.localEulerAngles.x
+        );
+
+        rotationY = Mathf.Clamp(
+            rotationY, angleYmin, angleYMax
+        );
+
+        Cursor.lockState = CursorLockMode.Locked;
+        
     }
 
-    private void LateUpdate()
-    {
-        transform.position = characterHead.position;
-    }
-    // Movimento do mouse 
     void Update()
     {
-        float verticalDelta = Input.GetAxisRaw("Mouse Y") * sensitivityY;
-        float horizontalDelta = Input.GetAxisRaw("Mouse X") * sensitivityX;
+        float verticalDelta =
+            Input.GetAxisRaw("Mouse Y") * sensitivityY;
 
-        
+        float horizontalDelta =
+            Input.GetAxisRaw("Mouse X") * sensitivityX;
 
         rotationX += horizontalDelta;
         rotationY += verticalDelta;
 
-        rotationY = Mathf.Clamp(rotationY, angleYmin, angleYMax);
+        rotationY = Mathf.Clamp(
+            rotationY, angleYmin, angleYMax
+        );
 
-        characterBody.localEulerAngles = new Vector3(0, rotationX, 0);  
+        // Rotacao horizontal apenas no personagem
+        characterBody.localEulerAngles =
+            new Vector3(0f, rotationX, 0f);
 
-        transform.localEulerAngles = new Vector3 (-rotationY, rotationX, 0); 
+        // Rotacao vertical apenas na camera
+        transform.localEulerAngles =
+            new Vector3(-rotationY, 0f, 0f);
+    }
+
+    void LateUpdate()
+    {
+        transform.position = characterHead.position;
     }
 }
